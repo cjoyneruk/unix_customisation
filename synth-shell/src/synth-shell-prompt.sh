@@ -79,6 +79,11 @@ getGitBranch()
 {
 	if ( which git > /dev/null 2>&1 ); then
 
+		## CHECK IF IN A GIT WORK TREE, OTHERWISE SKIP
+		## (bare repos and .git folders have branches but no work tree,
+		## which makes `git status` fail)
+		[[ "$(git rev-parse --is-inside-work-tree 2> /dev/null)" == "true" ]] || { echo ""; return; }
+
 		## CHECK IF IN A GIT REPOSITORY, OTHERWISE SKIP
 		local branch=$(git branch 2> /dev/null |\
 		             sed -n '/^[^*]/d;s/*\s*\(.*\)/\1/p')
